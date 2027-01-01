@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Timeout(120)
@@ -82,5 +83,21 @@ public final class MessageUtilTest {
     public void testConstants() {
         assertEquals(MessageUtil.UNSIGNED_SHORT_MAX, 0xFFFF);
         assertEquals(MessageUtil.UNSIGNED_INT_MAX, 0xFFFFFFFFL);
+    }
+
+    @Test
+    public void testMaxArrayLength() {
+        assertEquals(MessageUtil.MAX_ARRAY_LENGTH, MessageUtil.maxArrayLength());
+        try {
+            MessageUtil.setMaxArrayLength(1);
+            assertEquals(1, MessageUtil.maxArrayLength());
+            MessageUtil.setMaxArrayLength(Integer.MAX_VALUE);
+            assertEquals(Integer.MAX_VALUE, MessageUtil.maxArrayLength());
+            assertThrows(IllegalArgumentException.class, () -> MessageUtil.setMaxArrayLength(0));
+            assertThrows(IllegalArgumentException.class, () -> MessageUtil.setMaxArrayLength(-1));
+            assertEquals(Integer.MAX_VALUE, MessageUtil.maxArrayLength());
+        } finally {
+            MessageUtil.setMaxArrayLength(MessageUtil.MAX_ARRAY_LENGTH);
+        }
     }
 }
